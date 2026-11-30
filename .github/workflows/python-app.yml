@@ -1,0 +1,112 @@
+# This workflow will install Python dependencies, run tests and lint with a single version of Python
+# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
+
+name: CI - Unit Tests and static analysis
+
+# wokflow is triggered on following
+on:
+  # trigger on push to main
+  push:
+    branches: [ main ]
+  # trigger on new PR to main
+  pull_request:
+    branches: [ main ]
+  # enables manual triggering
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  run-tests:
+    name: Run Tests
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13.13"]
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        submodules: recursive
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install .[tests]
+
+    - name: Run pylint
+      run: |
+        pylint bscore --output-format=github
+
+    - name: Run pylint, TODO warnings only
+      continue-on-error: true
+      run: |
+        pylint bscore --output-format=github --disable=all --enable=fixme --fail-under=0
+
+    - name: Run mypy
+      run: |
+        mypy -p bscore
+
+    - name: Test with pytest
+      run: |
+        python -m pytest --junit-xml=pytest.xml --cov=bscore --cov-report xml --cov-branch
+
+    - name: Upload testing results
+      if: (!cancelled())
+      uses: actions/upload-artifact@v7
+      with:
+        name: Test Results (Python ${{ matrix.python-version }})
+        path: |
+          coverage.xml
+          pytest.xml
+
+  publish-test-results:
+    name: "Publish Test Results"
+    needs: run-tests
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      pull-requests: write
+      contents: read
+      issues: read
+    if: (!cancelled())
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Publish Test Results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: |
+            artifacts/**/pytest.xml
+
+      - name: Code Coverage Report
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: artifacts/**/coverage.xml
+          format: markdown
+          output: both
+          badge: true
+          fail_below_min: true
+          hide_complexity: true
+          hide_branch_rate: false
+          indicators: true
+          thresholds: '60 80'
+
+      - name: Add Coverage PR Comment
+        uses: marocchino/sticky-pull-request-comment@v3
+        if: github.event_name == 'pull_request'
+        with:
+          path: code-coverage-results.md
