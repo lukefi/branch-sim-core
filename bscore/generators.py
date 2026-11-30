@@ -25,7 +25,7 @@ class EventGeneratorBase(ABC, Generic[T]):
 
     @abstractmethod
     def get_types_of_collected_data(self) -> CollectableDataTypes:
-        pass
+        """ Getter interface for collectable data types. """
 
     @abstractmethod
     def evaluate(self,
@@ -33,7 +33,12 @@ class EventGeneratorBase(ABC, Generic[T]):
                  db: sqlite3.Connection | None = None,
                  node: int = 0
                  ) -> Generator[SimulationPayload[T]]:
-        pass
+        """ Interface for simulation payload evaluation and manipulation.
+        
+            :param payload: Simulation execution state.
+            :param db: Database for storing evaluation result.
+            :param node: Identifier of the current node.
+        """
 
     def width(self) -> int:
         return 1
