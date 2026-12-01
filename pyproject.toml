@@ -21,7 +21,15 @@ authors = [
 ]
 
 dependencies = [
-    "numpy~=2.4.5"
+    "numpy ~= 2.4.5"
+]
+
+[project.optional-dependencies]
+tests = [
+    "pytest",
+    "pytest-cov",
+    "pylint ~= 4.0.5",
+    "mypy   ~= 2.1.0",
 ]
 
 [tool.setuptools.package-dir]
