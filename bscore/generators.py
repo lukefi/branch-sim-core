@@ -167,13 +167,20 @@ class Event(EventGeneratorBase[T]):
                  "db_output")
 
     treatment: Treatment[T]
+    """ Treatment bound to this event. """
     static_parameters: dict[str, Any]
+    """ Mapping of parameter names and values to be passed for treatment function. """
     dynamic_parameters: Mapping[str, Callable[[T], Any]]
     file_parameters: dict[str, str]
+    """ NOTE: depricated. Same is achieved with `dynamic_parameters` """
     preconditions: list[Condition[T]]
+    """ Conditions for pre-state validation. """
     postconditions: list[PostCondition[T]]
+    """ Conditions for post-state validation. """
     tags: set[str]
+    """ Named tags for alternative treatment identification. """
     db_output: bool
+    """ Flag for writing resulted state into database. """
 
     def __init__(self,
                  treatment: Treatment[T],
@@ -219,6 +226,19 @@ class Event(EventGeneratorBase[T]):
                  payload: SimulationPayload[T],
                  db: sqlite3.Connection | None = None,
                  node: int = 0) -> Generator[SimulationPayload[T]]:
+        """
+        Simulation payload evaluation under event conditions.
+         
+        For accepted states:
+            1) Performs treatment.
+            2) Updates unit state aggregates.
+            3) Constructs a new payload
+            4) Writes output node into database.
+
+        :param payload: Simulation payload representing the execution state.
+        :param db: Output database for nodes and states.
+        :param node: Current node branch identifier.
+        """
         for condition in self.preconditions:
             if not condition(payload):
                 return
