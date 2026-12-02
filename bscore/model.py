@@ -100,8 +100,9 @@ class VectorData():
     __slots__ = ("dtypes", "size")
 
     dtypes: dict[str, DTypeDeclaration]
-    """ """
+    """ Mapping of named SoA vectors to corresponding numpy dtypes and default values. """
     size: int
+    """ Number of values per vector. """
 
     def __init__(self, dtypes: dict[str, DTypeDeclaration], size: int = 0):
         self.dtypes = dtypes
