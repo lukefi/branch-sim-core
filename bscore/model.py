@@ -86,9 +86,10 @@ class ComputationalUnit(ABC):
 
 
 class Finalizable(ABC):
+    """ Optinal interface for customizing simulation payload copying. """
     @abstractmethod
     def finalize[T: "Finalizable"](self: T) -> T:
-        pass
+        """ Finalize a computational unit for e.g. alternative memory management. """
 
 
 class VectorData():
