@@ -105,6 +105,6 @@ class PostCondition[T:ComputationalUnit]:
 
     def __and__(self, other: "PostCondition[T]") -> "PostCondition[T]":
         return PostCondition(lambda payload, cd: self.predicate(payload, cd) and other.predicate(payload, cd))
-    
+
     def __or__(self, other: "PostCondition[T]") -> "PostCondition[T]":
         return PostCondition(lambda payload, cd: self.predicate(payload, cd) or other.predicate(payload, cd))
