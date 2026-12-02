@@ -3,7 +3,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "BranchSimCore"
+name = "branch-sim-core"
 description = "LUKE branching simulator core"
 version = "1.0.0"
 requires-python = "~=3.13"
