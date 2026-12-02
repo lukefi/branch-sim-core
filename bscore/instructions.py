@@ -8,7 +8,6 @@ from bscore.model import ComputationalUnit
 from bscore.simulation_payload import SimulationPayload
 
 
-
 class SimulationInstruction[T: ComputationalUnit]:
     __slots__ = ("conditions", "events")
 
@@ -29,9 +28,8 @@ class SimulationInstruction[T: ComputationalUnit]:
             self.conditions = []
 
     def time_points(self, start_time: int) -> set[int]:
-        return set().union(*[condition.time_points |
-                             set(map(lambda t: t + start_time,
-                                     condition.relative_time_points)) for condition in self.conditions])
+        return set().union(*[condition.time_points(start_time)
+                             for condition in self.conditions]) | self.events.time_points(start_time)
 
     def evaluate(self,
                  payload: SimulationPayload[T],
