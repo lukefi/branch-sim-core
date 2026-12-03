@@ -9,7 +9,7 @@ from collections.abc import Callable, Generator
 from bscore.collected_data import CollectableDataTypes
 from bscore.condition import Condition, PostCondition
 from bscore.db_utils import output_node_to_db
-from bscore.exceptions import CancelTreatment, MetsiException
+from bscore.exceptions import CancelTreatment, SimException
 from bscore.model import ComputationalUnit
 from bscore.operations import do_nothing
 from bscore.simulation_payload import SimulationPayload
@@ -278,7 +278,7 @@ class Event(EventGeneratorBase[T]):
     def _merge_params(static_params: dict[str, Any], file_params: dict[str, str]) -> dict[str, Any]:
         common_keys = static_params.keys() & file_params.keys()
         if common_keys:
-            raise MetsiException(
+            raise SimException(
                 f"parameter(s) {common_keys} were defined both in 'parameters' and 'file_parameters' sections "
                 "in control.py. Please change the name of one of them.")
         return static_params | file_params  # pipe is the merge operator

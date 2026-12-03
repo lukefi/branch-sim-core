@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Any, Callable, Optional, Sequence
 
-from bscore.exceptions import MetsiException
+from bscore.exceptions import SimException
 from bscore.model import ComputationalUnit
 
 if TYPE_CHECKING:
@@ -26,7 +26,7 @@ def simple_processable_chain[T](operation_tags: Sequence[Callable[[T], T]],
     for tag in operation_tags if operation_tags is not None else []:
         params = operation_params.get(tag, [{}])
         if len(params) > 1:
-            raise MetsiException(f"Trying to apply multiple parameter set for preprocessing operation \'{tag}\'. "
+            raise SimException(f"Trying to apply multiple parameter set for preprocessing operation \'{tag}\'. "
                                  "Defining multiple parameter sets is only supported for alternative clause "
                                  "generators.")
         result.append(_prepared_operation(tag, **params[0]))
