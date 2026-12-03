@@ -49,27 +49,30 @@ def _simulate_unit[T: ComputationalUnit](payload: SimulationPayload[T],
     if not control.end_condition(payload):
         offset = 0
         all_instructions_failed = True
+
         for instruction in control.instructions:
             if all(condition(payload) for condition in instruction.conditions):
                 all_instructions_failed = False
                 for new_branch in instruction.evaluate(copy(payload), db, node=offset):
-                    time_step = _find_next_time_step(
-                        new_branch,
-                        control.instructions,
-                        control.transition.max_step)
-                    new_branch.unit, _ = control.transition(new_branch, db, time_step)
+                    time_step = _find_next_time_step(new_branch,
+                                                     control.instructions,
+                                                     control.transition.max_step)
+                    (new_branch.unit, _), _ = control.transition(new_branch, db, time_step)
                     _simulate_unit(new_branch, control, db, 1)
+
                 offset += instruction.events.width()
+
         if all_instructions_failed:
             # All instructions had failed conditions. Create one branch to carry on with transition.
-            time_step = _find_next_time_step(
-                payload,
-                control.instructions,
-                control.transition.max_step)
+            time_step = _find_next_time_step(payload,
+                                             control.instructions,
+                                             control.transition.max_step)
             transition_count += 1
-            payload.unit, _ = control.transition(payload, db, time_step, transition_count)
+            (payload.unit, _), transition_count = control.transition(payload, db, time_step, transition_count)
             payload.unit.update_aggregates()
+
             _simulate_unit(payload, control, db, transition_count)
+
     else:
         # End condition met, update `leaf` column
         if db is not None:

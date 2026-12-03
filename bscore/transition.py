@@ -1,8 +1,10 @@
 
+from copy import copy
 import sqlite3
 from typing import Any, Callable, Optional
 
 from bscore.collected_data import CollectableDataTypes, OpTuple
+from bscore.condition import Condition, InterpolationType
 from bscore.db_utils import NodeType, output_node_to_db
 from bscore.model import ComputationalUnit
 from bscore.simulation_payload import SimulationPayload
@@ -60,25 +62,92 @@ class Transition[T: ComputationalUnit]:
                  payload: SimulationPayload[T],
                  db: Optional[sqlite3.Connection],
                  time_step: int,
-                 transition_count: int = 1) -> OpTuple[T]:
+                 transition_count: int = 1,
+                 condition: Condition[T] | None = None) -> tuple[OpTuple[T], int]:
+
         if self.max_step is not None:
             time_step = min(time_step, self.max_step)
-        new_state, collected_data = self.transition_fn(payload.unit, time_step, **self.parameters)
-        new_state.update_aggregates()
 
-        if db is not None and (self.db_output_state or self.db_output_cd):
-            output_node_to_db(db,
-                              payload.node_id,
-                              self.name,
-                              self.parameters,
-                              new_state,
-                              collected_data,
-                              output_state=self.db_output_state,
-                              output_cd=self.db_output_cd,
-                              transition_count=transition_count,
-                              node_type=NodeType.TRANSITION)
+        if condition is not None and condition.interpolation_type != InterpolationType.NO_INTERPOLATION:
+            before = copy(payload)
 
-        return new_state, collected_data
+            new_state, collected_data = self.transition_fn(payload.unit, time_step, **self.parameters)
+            new_state.update_aggregates()
+
+            if condition(SimulationPayload(new_state, before.operation_history, before.node_id)):
+                # Do interpolation
+                if condition.interpolation_type == InterpolationType.TRANSITION:
+                    new_state, collected_data = self.transition_fn(
+                        before.unit, condition.interpolation_resolution, **self.parameters)
+                    new_state.update_aggregates()
+
+                    if db is not None and (self.db_output_state or self.db_output_cd):
+                        output_node_to_db(db,
+                                          payload.node_id,
+                                          self.name,
+                                          self.parameters,
+                                          new_state,
+                                          collected_data,
+                                          output_state=self.db_output_state,
+                                          output_cd=self.db_output_cd,
+                                          transition_count=transition_count,
+                                          node_type=NodeType.TRANSITION)
+                        transition_count += 1
+
+                    while not condition(SimulationPayload(new_state, before.operation_history, before.node_id)):
+                        new_state, collected_data = self.transition_fn(
+                            new_state, condition.interpolation_resolution, **self.parameters)
+                        new_state.update_aggregates()
+
+                        if db is not None and (self.db_output_state or self.db_output_cd):
+                            output_node_to_db(db,
+                                              payload.node_id,
+                                              self.name,
+                                              self.parameters,
+                                              new_state,
+                                              collected_data,
+                                              output_state=self.db_output_state,
+                                              output_cd=self.db_output_cd,
+                                              transition_count=transition_count,
+                                              node_type=NodeType.TRANSITION)
+                            transition_count += 1
+
+                elif condition.interpolation_type == InterpolationType.LINEAR:
+                    pass
+
+            else:
+                # Carry on
+                if db is not None and (self.db_output_state or self.db_output_cd):
+                    output_node_to_db(db,
+                                      payload.node_id,
+                                      self.name,
+                                      self.parameters,
+                                      new_state,
+                                      collected_data,
+                                      output_state=self.db_output_state,
+                                      output_cd=self.db_output_cd,
+                                      transition_count=transition_count,
+                                      node_type=NodeType.TRANSITION)
+                    transition_count += 1
+
+        else:  # No interpolation
+            new_state, collected_data = self.transition_fn(payload.unit, time_step, **self.parameters)
+            new_state.update_aggregates()
+
+            if db is not None and (self.db_output_state or self.db_output_cd):
+                output_node_to_db(db,
+                                  payload.node_id,
+                                  self.name,
+                                  self.parameters,
+                                  new_state,
+                                  collected_data,
+                                  output_state=self.db_output_state,
+                                  output_cd=self.db_output_cd,
+                                  transition_count=transition_count,
+                                  node_type=NodeType.TRANSITION)
+                transition_count += 1
+
+        return (new_state, collected_data), transition_count - 1
 
     def __str__(self) -> str:
         return f"{{transition_fn: {self.transition_fn.__name__}, " \

@@ -82,7 +82,7 @@ def resimulate_schedules(resim_instructions: Resimulation[T],
                     print(f"Transition to {current.unit.time + step}, step {step}")
                     # TODO: This is a bit of a hack. DB stuff should be refactored into the (re)simulation
                     # control object once that branch is merged.
-                    current.unit, cd = transition(current, None, step)
+                    (current.unit, cd), _ = transition(current, None, step)
                     current.unit.update_aggregates()
                     output_node_to_db(
                         out_db,

@@ -58,7 +58,7 @@ def update_units[T: ComputationalUnit](updating_instructions: Updating[T],
 
             if step > 0:
                 # TODO: This is a bit of a hack. DB stuff should be refactored.
-                current.unit, cd = transition(current, None, step)
+                (current.unit, cd), _ = transition(current, None, step)
                 current.unit.update_aggregates()
                 if db is not None:
                     output_node_to_db(
