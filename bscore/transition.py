@@ -12,6 +12,7 @@ type TransitionFn[T: ComputationalUnit] = Callable[[T, int], OpTuple[T]]
 
 
 class Transition[T: ComputationalUnit]:
+    """ Represents a fundamental process that evolves the state of every simulation unit. """
 
     __slots__ = ("transition_fn",
                  "parameters",
@@ -22,12 +23,19 @@ class Transition[T: ComputationalUnit]:
                  "max_step")
 
     transition_fn: TransitionFn[T]
-    parameters: dict[str, Any]
-    name: str
-    collected_data: CollectableDataTypes
-    db_output_state: bool
-    db_output_cd: bool
+    """ Actual evolution function definition. """
     max_step: int
+    """ Upper bound of evolution for a single transition step to take. """
+    collected_data: CollectableDataTypes
+    """ Optional collected data definitions that the transition function collects. """
+    name: str
+    """ Optional name presentation for transition instance. """
+    db_output_state: bool
+    """ Flag for outputting the resulted unit state evolved by transition.  """
+    db_output_cd: bool
+    """ Flag for outputting the collected data instances of transition function. """
+    parameters: dict[str, Any]
+    """ Mapping of additional parameters for transition function. """
 
     def __init__(
         self,
