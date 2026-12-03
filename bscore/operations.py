@@ -8,6 +8,7 @@ if TYPE_CHECKING:
 
 
 def do_nothing[T: ComputationalUnit](data: T, step: Optional[int] = None, **kwargs) -> tuple[T, list["CollectedData"]]:
+    """ Passes data through unchanged. Conforms to TreatmentFn. """
     _ = kwargs
     _ = step
     return data, []
