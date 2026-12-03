@@ -2,7 +2,7 @@ import sqlite3
 from typing import Sequence
 from bscore.collected_data import CollectableDataTypes, init_collected_data_tables
 from bscore.db_utils import NodeType, output_node_to_db
-from bscore.exceptions import MetsiException
+from bscore.exceptions import SimException
 from bscore.model import ComputationalUnit
 from bscore.sim_control import Updating
 from bscore.simulation_payload import SimulationPayload
@@ -27,7 +27,7 @@ def update_units[T: ComputationalUnit](updating_instructions: Updating[T],
     retval: list[SimulationPayload[T]] = []
     for unit in units:
         if unit.time > target_time:
-            raise MetsiException(f"Unable to update unit {unit.identifier} to time {target_time}: "
+            raise SimException(f"Unable to update unit {unit.identifier} to time {target_time}: "
                                  f"unit already at {unit.time}.")
 
         if initialization:

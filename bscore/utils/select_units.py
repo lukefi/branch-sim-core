@@ -3,7 +3,7 @@ from typing import Callable, Sequence
 import numpy as np
 import numpy.typing as npt
 
-from bscore.exceptions import MetsiException
+from bscore.exceptions import SimException
 from bscore.model import VectorData
 
 
@@ -67,13 +67,13 @@ class SelectionSet[T, V: VectorData]:
             target_type in (
                 TargetType.RELATIVE,
                 TargetType.RELATIVE_REMAIN) and target_amount > 1):
-            raise MetsiException(f"Bad target_amount value: {target_amount}")
+            raise SimException(f"Bad target_amount value: {target_amount}")
         if len(profile_x) < 2:
-            raise MetsiException(f"Bad profile_x length: {len(profile_x)}")
+            raise SimException(f"Bad profile_x length: {len(profile_x)}")
         if len(profile_x) != len(profile_y):
-            raise MetsiException(f"profile_x vs. profile_y length mismatch: {len(profile_x)} vs. {len(profile_y)}")
+            raise SimException(f"profile_x vs. profile_y length mismatch: {len(profile_x)} vs. {len(profile_y)}")
         if np.any(np.diff(profile_x) <= 0.0):
-            raise MetsiException("profile_x must be strictly increasing")
+            raise SimException("profile_x must be strictly increasing")
 
         self.sfunction = sfunction
         self.order_var = order_var
@@ -124,7 +124,7 @@ class SelectionTarget:
 
     def __init__(self, target_type: TargetType, var: str, amount: float):
         if amount < 0 or (target_type in (TargetType.RELATIVE, TargetType.RELATIVE_REMAIN) and amount > 1):
-            raise MetsiException(f"Bad value for amount: {amount}")
+            raise SimException(f"Bad value for amount: {amount}")
 
         self.target_type = target_type
         self.var = var
@@ -216,7 +216,7 @@ def select_units[T, V: VectorData](context: T,
     # check that y values are between [0,1]
     for set_ in sets:
         if (np.max(set_.profile_y) > 1) or (np.min(set_.profile_y) < 0):
-            raise MetsiException("Invalid y value in profile. Should be between 0 and 1.")
+            raise SimException("Invalid y value in profile. Should be between 0 and 1.")
 
     # amount to collect
     all_units: npt.NDArray[np.bool_] = np.repeat(True, data.size)
@@ -404,7 +404,7 @@ def select_units[T, V: VectorData](context: T,
                                  cur_set_order_var)
 
                     if np.any(np.isnan(y)):
-                        raise MetsiException("Unable to continue binary search")
+                        raise SimException("Unable to continue binary search")
 
                     if select_from_all:
                         units = np.minimum(y * data[freq_var], data[freq_var] - selected_units)
@@ -494,7 +494,7 @@ def _get_target(data: VectorData,
             amount = (1 - target_amount) * np.sum(data[freq_var][current_set] * data[target_var][current_set])
 
     else:
-        raise MetsiException(f"Unknown target type {target_type}")
+        raise SimException(f"Unknown target type {target_type}")
 
     return max(0.0, amount)
 
@@ -535,7 +535,7 @@ def _init_search(mode: str,
         y0 = y
 
     else:
-        raise MetsiException(f"Unknown mode {mode}")
+        raise SimException(f"Unknown mode {mode}")
 
     return scale, y0
 

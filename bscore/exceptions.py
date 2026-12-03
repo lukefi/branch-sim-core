@@ -1,14 +1,14 @@
-class MetsiException(Exception):
+class SimException(Exception):
     """ Base type for Metsi exceptions """
 
 
-class ConfigurationException(MetsiException):
+class ConfigurationException(SimException):
     """ Custom exception for invalid user control and configurations settings """
 
 
-class ConditionFailed(MetsiException):
+class ConditionFailed(SimException):
     """ Pre- or postcondition failed """
 
 
-class CancelTreatment(MetsiException):
+class CancelTreatment(SimException):
     """ Treatment canceled while executing """
