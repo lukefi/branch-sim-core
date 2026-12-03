@@ -34,6 +34,10 @@ class EventGeneratorBase(ABC, Generic[T]):
                  ) -> Generator[SimulationPayload[T]]:
         pass
 
+    @abstractmethod
+    def time_points(self, start_time: int) -> set[int]:
+        pass
+
     def width(self) -> int:
         return 1
 
@@ -56,6 +60,10 @@ class EventGenerator(EventGeneratorBase[T], ABC):
             retval.update(child.get_types_of_collected_data())
         return retval
 
+    @override
+    def time_points(self, start_time: int) -> set[int]:
+        return set().union(*[child.time_points(start_time) for child in self.children])
+
 
 class Sequence(EventGenerator[T]):
     """
@@ -66,8 +74,8 @@ class Sequence(EventGenerator[T]):
     def evaluate(self,
                  payload: SimulationPayload[T],
                  db: sqlite3.Connection | None = None,
-                 node: int = 0
-                 ) -> Generator[SimulationPayload[T]]:
+                 node: int = 0) -> Generator[SimulationPayload[T]]:
+
         def wrapper(inputs: Generator[SimulationPayload[T]],
                     generator: EventGeneratorBase[T],
                     node: int):
@@ -259,3 +267,7 @@ class Event(EventGeneratorBase[T]):
     @override
     def get_types_of_collected_data(self) -> CollectableDataTypes:
         return self.treatment.collected_data
+
+    @override
+    def time_points(self, start_time: int) -> set[int]:
+        return set().union(*[condition.time_points(start_time) for condition in self.preconditions])

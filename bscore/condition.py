@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Optional, Sequence
 
 from bscore.collected_data import CollectedData
@@ -9,13 +10,14 @@ from bscore.simulation_payload import SimulationPayload
 type Predicate[T] = Callable[[T], bool]
 type PostPredicate[T] = Callable[[T, Sequence[CollectedData]], bool]
 
+
 class Condition[T: ComputationalUnit]:
-    __slots__ = ("predicate", "name", "time_points", "relative_time_points")
+    __slots__ = ("predicate", "name", "_time_points", "_relative_time_points")
 
     predicate: Predicate[SimulationPayload[T]]
     name: str
-    time_points: set[int]
-    relative_time_points: set[int]
+    _time_points: set[int]
+    _relative_time_points: set[int]
 
     def __init__(self,
                  predicate: Predicate[SimulationPayload[T]],
@@ -30,14 +32,14 @@ class Condition[T: ComputationalUnit]:
             self.name = name
 
         if time_points is not None:
-            self.time_points = time_points
+            self._time_points = time_points
         else:
-            self.time_points = set()
+            self._time_points = set()
 
         if relative_time_points is not None:
-            self.relative_time_points = relative_time_points
+            self._relative_time_points = relative_time_points
         else:
-            self.relative_time_points = set()
+            self._relative_time_points = set()
 
     def __repr__(self) -> str:
         return self.name
@@ -50,14 +52,18 @@ class Condition[T: ComputationalUnit]:
 
     def __and__(self, other: "Condition[T]") -> "Condition[T]":
         return Condition(lambda x: self.predicate(x) and other.predicate(x),
-                         time_points=self.time_points | other.time_points)
+                         time_points=self._time_points | other._time_points)
 
     def __or__(self, other: "Condition[T]") -> "Condition[T]":
         return Condition(lambda x: self.predicate(x) or other.predicate(x),
-                         time_points=self.time_points | other.time_points)
+                         time_points=self._time_points | other._time_points)
 
     def __invert__(self) -> "Condition[T]":
-        return Condition(lambda x: not self.predicate(x), time_points=self.time_points)
+        return Condition(lambda x: not self.predicate(x), time_points=self._time_points)
+
+    @lru_cache()
+    def time_points(self, start_time: int) -> set[int]:
+        return self._time_points | set(map(lambda t: t + start_time, self._relative_time_points))
 
 
 class PostCondition[T:ComputationalUnit]:
