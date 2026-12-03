@@ -259,12 +259,3 @@ class Event(EventGeneratorBase[T]):
     @override
     def get_types_of_collected_data(self) -> CollectableDataTypes:
         return self.treatment.collected_data
-
-    @staticmethod
-    def _merge_params(static_params: dict[str, Any], file_params: dict[str, str]) -> dict[str, Any]:
-        common_keys = static_params.keys() & file_params.keys()
-        if common_keys:
-            raise SimException(
-                f"parameter(s) {common_keys} were defined both in 'parameters' and 'file_parameters' sections "
-                "in control.py. Please change the name of one of them.")
-        return static_params | file_params  # pipe is the merge operator
