@@ -8,7 +8,7 @@ from collections.abc import Callable, Generator
 from bscore.collected_data import CollectableDataTypes
 from bscore.condition import Condition, PostCondition
 from bscore.db_utils import output_node_to_db
-from bscore.exceptions import CancelTreatment, SimException
+from bscore.exceptions import CancelTreatment
 from bscore.model import ComputationalUnit
 from bscore.operations import do_nothing
 from bscore.simulation_payload import SimulationPayload
