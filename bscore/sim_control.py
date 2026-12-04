@@ -22,7 +22,7 @@ class Preprocessing[T:ComputationalUnit]:
 class Updating[T: ComputationalUnit]:
     """ Control configuration class for updating process.
     
-        Updating is a process of transitioning the unit state to its target time \ 
+        Updating is a process of transitioning the unit state to its target time
         commonly shared between computational units.
     """
     target_time: int

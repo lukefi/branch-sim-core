@@ -169,7 +169,7 @@ class Event(EventGeneratorBase[T]):
     static_parameters: dict[str, Any]
     """ Mapping of parameter names and values to be passed for treatment function. """
     dynamic_parameters: Mapping[str, Callable[[T], Any]]
-    """Mapping of parameter names to functions that dynamically resolve their values \
+    """Mapping of parameter names to functions that dynamically resolve their values
         from a computational unit instance before the actual treatment call. """
     preconditions: list[Condition[T]]
     """ Conditions for pre-state validation. """
