@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from copy import copy, deepcopy
-import os
 import sqlite3
 from typing import Any, Generic, Mapping, TypeVar, override
 from typing import Sequence as Sequence_
@@ -9,7 +8,7 @@ from collections.abc import Callable, Generator
 from bscore.collected_data import CollectableDataTypes
 from bscore.condition import Condition, PostCondition
 from bscore.db_utils import output_node_to_db
-from bscore.exceptions import CancelTreatment, MetsiException
+from bscore.exceptions import CancelTreatment
 from bscore.model import ComputationalUnit
 from bscore.operations import do_nothing
 from bscore.simulation_payload import SimulationPayload
@@ -160,7 +159,6 @@ class Event(EventGeneratorBase[T]):
     __slots__ = ("treatment",
                  "static_parameters",
                  "dynamic_parameters",
-                 "file_parameters",
                  "preconditions",
                  "postconditions",
                  "tags",
@@ -171,8 +169,8 @@ class Event(EventGeneratorBase[T]):
     static_parameters: dict[str, Any]
     """ Mapping of parameter names and values to be passed for treatment function. """
     dynamic_parameters: Mapping[str, Callable[[T], Any]]
-    file_parameters: dict[str, str]
-    """ NOTE: depricated. Same is achieved with `dynamic_parameters` """
+    """Mapping of parameter names to functions that dynamically resolve their values \
+        from a computational unit instance before the actual treatment call. """
     preconditions: list[Condition[T]]
     """ Conditions for pre-state validation. """
     postconditions: list[PostCondition[T]]
@@ -188,7 +186,6 @@ class Event(EventGeneratorBase[T]):
                  dynamic_parameters: Mapping[str, Callable[[T], Any]] | None = None,
                  preconditions: list[Condition[T]] | None = None,
                  postconditions: list[PostCondition[T]] | None = None,
-                 file_parameters: dict[str, str] | None = None,
                  tags: set[str] | None = None,
                  db_output: bool = True) -> None:
         self.treatment = treatment
@@ -197,10 +194,6 @@ class Event(EventGeneratorBase[T]):
             self.static_parameters = static_parameters
         else:
             self.static_parameters = {}
-
-        if file_parameters is not None:
-            self._check_file_params(file_parameters)
-            self.static_parameters = self._merge_params(self.static_parameters, file_parameters)
 
         self.dynamic_parameters = dynamic_parameters or {}
 
@@ -292,18 +285,3 @@ class Event(EventGeneratorBase[T]):
     @override
     def get_types_of_collected_data(self) -> CollectableDataTypes:
         return self.treatment.collected_data
-
-    @staticmethod
-    def _check_file_params(file_parameters: dict[str, str]):
-        for _, path in file_parameters.items():
-            if not os.path.isfile(path):
-                raise FileNotFoundError(f"file {path} defined in operation_file_params was not found")
-
-    @staticmethod
-    def _merge_params(static_params: dict[str, Any], file_params: dict[str, str]) -> dict[str, Any]:
-        common_keys = static_params.keys() & file_params.keys()
-        if common_keys:
-            raise MetsiException(
-                f"parameter(s) {common_keys} were defined both in 'parameters' and 'file_parameters' sections "
-                "in control.py. Please change the name of one of them.")
-        return static_params | file_params  # pipe is the merge operator

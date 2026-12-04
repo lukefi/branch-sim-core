@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Optional, Type, overload
 import numpy as np
 import numpy.typing as npt
 
-from bscore.exceptions import MetsiException
+from bscore.exceptions import SimException
 
 
 if TYPE_CHECKING:
@@ -149,7 +149,7 @@ class VectorData():
                         data_type),
                     data_type[0]))
             if not self.is_contiguous(attribute_name):
-                raise MetsiException("Vectorized data is not contiguous")
+                raise SimException("Vectorized data is not contiguous")
         return self
 
     def is_contiguous(self, name: str):

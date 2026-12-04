@@ -2,7 +2,7 @@ from sqlite3 import Connection
 import sqlite3
 from typing import override
 from bscore.collected_data import CollectedData, OpTuple
-from bscore.exceptions import MetsiException
+from bscore.exceptions import SimException
 from bscore.model import ComputationalUnit
 from bscore.transition import Transition
 from bscore.treatment import PredeterminedTreatment, Treatment
@@ -82,14 +82,14 @@ class ToyModel(ComputationalUnit):
     def reconstruct_initial_state(cls, identifier: str, db: sqlite3.Connection) -> "ToyModel":
         _ = identifier
         _ = db
-        raise MetsiException("reconstruct_initial_state not implemented for ToyModel")
+        raise SimException("reconstruct_initial_state not implemented for ToyModel")
 
     @classmethod
     @override
     def create_database_tables(cls, db: sqlite3.Connection, sqlite_decl: dict[str, str] | None = None):
         _ = db
         _ = sqlite_decl
-        raise MetsiException("create_database_tables not implemented for ToyModel")
+        raise SimException("create_database_tables not implemented for ToyModel")
 
 
 class ToyTransition(Transition[ToyModel]):
