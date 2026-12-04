@@ -1,7 +1,9 @@
 from copy import copy
+from functools import reduce
 import sqlite3
 from typing import Optional, Sequence, cast
 from bscore.collected_data import CollectableDataTypes, init_collected_data_tables
+from bscore.condition import Condition
 from bscore.db_utils import NodeType, output_node_to_db, update_leaf_node
 from bscore.model import ComputationalUnit
 from bscore.instructions import SimulationInstruction
@@ -46,6 +48,11 @@ def _simulate_unit[T: ComputationalUnit](payload: SimulationPayload[T],
                                          control: Simulation[T],
                                          db: Optional[sqlite3.Connection] = None,
                                          transition_count: int = 0):
+
+    conditions_per_instruction = [reduce(lambda x, y: x & y, instruction_.conditions, Condition(lambda _: True))
+                                  for instruction_ in control.instructions]
+    next_condition = reduce(lambda z, w: z | w, conditions_per_instruction, Condition(lambda _: False))
+
     if not control.end_condition(payload):
         offset = 0
         all_instructions_failed = True
@@ -57,7 +64,7 @@ def _simulate_unit[T: ComputationalUnit](payload: SimulationPayload[T],
                     time_step = _find_next_time_step(new_branch,
                                                      control.instructions,
                                                      control.transition.max_step)
-                    (new_branch.unit, _), _ = control.transition(new_branch, db, time_step)
+                    (new_branch.unit, _), _ = control.transition(new_branch, db, time_step, condition=next_condition)
                     _simulate_unit(new_branch, control, db, 1)
 
                 offset += instruction.events.width()
@@ -68,7 +75,11 @@ def _simulate_unit[T: ComputationalUnit](payload: SimulationPayload[T],
                                              control.instructions,
                                              control.transition.max_step)
             transition_count += 1
-            (payload.unit, _), transition_count = control.transition(payload, db, time_step, transition_count)
+            (payload.unit, _), transition_count = control.transition(payload,
+                                                                     db,
+                                                                     time_step,
+                                                                     transition_count,
+                                                                     condition=next_condition)
             payload.unit.update_aggregates()
 
             _simulate_unit(payload, control, db, transition_count)
