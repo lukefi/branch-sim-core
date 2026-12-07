@@ -33,8 +33,7 @@ def resimulate_schedules(resim_instructions: Resimulation[T],
                          out_db: sqlite3.Connection,
                          unit_type: type[T]):
     """ Resimulation is a process of generating again the same event paths of defined selected schedules
-        and writing a greater amount of data from each resulted unit state to database.
-        The amount of data written is enabled explicitely per treatment flag from the defined treament mapping.
+        and writing a additional data from each resulted unit state to database.
     """
     schedules_file_path = resim_instructions.schedules_file
     treatment_map = resim_instructions.treatment_map
