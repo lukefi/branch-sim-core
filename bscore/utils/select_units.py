@@ -8,6 +8,13 @@ from bscore.model import VectorData
 
 
 class TargetType(StrEnum):
+    """Interpretation of the amount specified by a selection target.
+
+    - ``ABSOLUTE`` selects the specified amount.
+    - ``RELATIVE`` selects the specified fraction of the available amount.
+    - ``ABSOLUTE_REMAIN`` leaves the specified amount unselected.
+    - ``RELATIVE_REMAIN`` leaves the specified fraction unselected.
+    """
     ABSOLUTE = "absolute"
     RELATIVE = "relative"
     ABSOLUTE_REMAIN = "absolute_remain"
@@ -15,6 +22,13 @@ class TargetType(StrEnum):
 
 
 class Mode(StrEnum):
+    """Strategy for adjusting selection shares to meet selection targets.
+
+    - ``ODDS_PROFILE`` adjusts profile values in odds space.
+    - ``ODDS_UNITS`` adjusts per-unit shares in odds space.
+    - ``SCALE`` multiplies shares.
+    - ``LEVEL`` adds an offset to shares.
+    """
     ODDS_PROFILE = "odds_profile"
     ODDS_UNITS = "odds_units"
     SCALE = "scale"
@@ -22,15 +36,33 @@ class Mode(StrEnum):
 
 
 class ProfileXMode(StrEnum):
+    """Interpretation of the x coordinates in a selection profile.
+
+    - ``ABSOLUTE`` uses values of the order variable.
+    - ``RELATIVE`` maps the profile across the order-variable range of the
+      selection set.
+    """
     RELATIVE = "relative"
     ABSOLUTE = "absolute"
 
 
 class ProfileXScale(StrEnum):
+    """Reference range used for a relative profile x-axis.
+
+    ``ALL`` maps the profile across the order-variable range of all data rows
+    instead of only the selection set.
+    """
     ALL = "all"
 
 
 class SelectionSet[T, V: VectorData]:
+    """Describe a group of eligible units and its selection target and profile.
+
+    ``sfunction`` identifies eligible rows, and ``order_var`` determines their
+    position along the profile. The target fields specify how much to select
+    from this set. The profile fields define the selection share by order
+    value.
+    """
     __slots__ = (
         "sfunction",
         "order_var",
@@ -116,6 +148,7 @@ class SelectionSet[T, V: VectorData]:
 
 
 class SelectionTarget:
+    """Describe the overall amount of a variable to select from the data."""
     __slots__ = ("target_type", "var", "amount")
 
     target_type: TargetType
