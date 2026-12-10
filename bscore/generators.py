@@ -24,7 +24,7 @@ class EventGeneratorBase(ABC, Generic[T]):
 
     @abstractmethod
     def get_types_of_collected_data(self) -> CollectableDataTypes:
-        pass
+        """ Getter interface for collectable data types. """
 
     @abstractmethod
     def evaluate(self,
@@ -32,7 +32,12 @@ class EventGeneratorBase(ABC, Generic[T]):
                  db: sqlite3.Connection | None = None,
                  node: int = 0
                  ) -> Generator[SimulationPayload[T]]:
-        pass
+        """ Interface for simulation payload evaluation and manipulation.
+        
+            :param payload: Simulation execution state.
+            :param db: Database for storing evaluation result.
+            :param node: Identifier of the current node.
+        """
 
     def width(self) -> int:
         return 1
@@ -160,12 +165,20 @@ class Event(EventGeneratorBase[T]):
                  "db_output")
 
     treatment: Treatment[T]
+    """ Treatment bound to this event. """
     static_parameters: dict[str, Any]
+    """ Mapping of parameter names and values to be passed for treatment function. """
     dynamic_parameters: Mapping[str, Callable[[T], Any]]
+    """Mapping of parameter names to functions that dynamically resolve their values
+        from a computational unit instance before the actual treatment call. """
     preconditions: list[Condition[T]]
+    """ Conditions for pre-state validation. """
     postconditions: list[PostCondition[T]]
+    """ Conditions for post-state validation. """
     tags: set[str]
+    """ Named tags for alternative treatment identification. """
     db_output: bool
+    """ Flag for writing resulted state into database. """
 
     def __init__(self,
                  treatment: Treatment[T],
@@ -206,6 +219,19 @@ class Event(EventGeneratorBase[T]):
                  payload: SimulationPayload[T],
                  db: sqlite3.Connection | None = None,
                  node: int = 0) -> Generator[SimulationPayload[T]]:
+        """
+        Simulation payload evaluation under event conditions.
+         
+        For accepted states:
+            1) Performs treatment.
+            2) Updates unit state aggregates.
+            3) Constructs a new payload
+            4) Writes output node into database.
+
+        :param payload: Simulation payload representing the execution state.
+        :param db: Output database for nodes and states.
+        :param node: Current node branch identifier.
+        """
         for condition in self.preconditions:
             if not condition(payload):
                 return

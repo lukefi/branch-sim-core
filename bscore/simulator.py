@@ -13,6 +13,24 @@ def simulate_alternatives[T: ComputationalUnit](control: Simulation[T],
                                                 units: Sequence[T] | Sequence[SimulationPayload[T]],
                                                 db: Optional[sqlite3.Connection] = None,
                                                 existing_data_types: CollectableDataTypes | None = None):
+    """Simulate all alternative event paths for the given computational units.
+
+    Plain units are wrapped in simulation payloads; existing payloads are used
+    as provided. For each unit, the optional initialization is run before
+    simulation begins.
+
+    Args:
+        control: Configuration defining the simulation instructions,
+            transitions, initialization, and end condition.
+        units: Computational units or simulation payloads to simulate.
+        db: Optional SQLite connection for writing simulation output. When
+            provided, the required collected-data tables are initialized.
+        existing_data_types: Collected-data types already present in the
+            database, if any.
+
+    Returns:
+        None.
+    """
     if db is not None:
         init_collected_data_tables(db, control.collected_data, existing_data_types)
 
