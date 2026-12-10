@@ -75,6 +75,13 @@ class Treatment(Generic[T_contra]):
 
 
 class PredeterminedTreatment(Generic[T_contra]):
+    """A treatment configured with metadata and parameter values for application to a unit.
+
+    When called, evaluates dynamic parameters for the given unit and passes the
+    merged static, file, and dynamic parameters to the treatment function.
+    Dynamic parameters override file parameters, which override static
+    parameters.
+    """
 
     __slots__ = ("name",
                  "treatment_fn",
