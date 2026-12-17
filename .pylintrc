@@ -27,6 +27,9 @@ ignore-paths=
 # pygtk.require().
 init-hook='import sys; sys.path.append(".")'
 
+# Resolve imports from namespace packages relative to the repository root.
+source-roots=.
+
 # Use multiple processes to speed up Pylint. Specifying 0 will auto-detect the
 # number of processors available to use.
 jobs=0
